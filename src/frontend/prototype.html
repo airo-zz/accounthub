@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AccountHUB — Прототип UI/UX</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#09090b;color:#f4f4f5;font-size:14px}
+
+  /* switcher */
+  .switcher{display:flex;gap:8px;padding:10px 14px;background:#09090b;border-bottom:1px solid #27272a;position:sticky;top:0;z-index:999}
+  .switcher span{font-size:11px;color:#52525b;align-self:center;margin-right:4px}
+  .sw-btn{padding:5px 13px;border-radius:6px;border:1px solid #3f3f46;background:#18181b;color:#a1a1aa;cursor:pointer;font-size:12px}
+  .sw-btn.on{background:#27272a;border-color:#52525b;color:#f4f4f5}
+  .screen{display:none}.screen.on{display:block}
+
+  /* ===== LOGO ===== */
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo-text{font-size:15px;font-weight:600;color:#f4f4f5;letter-spacing:-.3px}
+
+  /* ===== HEADER ===== */
+  .hub-header{position:sticky;top:40px;z-index:40;background:rgba(9,9,11,.9);backdrop-filter:blur(12px);border-bottom:1px solid #27272a;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hub-header-left{display:flex;align-items:center;gap:14px}
+  .hub-header-right{display:flex;align-items:center;gap:8px}
+
+  /* nav tabs */
+  .nav-tabs{display:flex;align-items:center;gap:1px;background:#18181b;border:1px solid #27272a;border-radius:7px;padding:3px}
+  .nav-tab{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:5px;border:none;background:transparent;color:#71717a;cursor:pointer;font-size:13px;white-space:nowrap}
+  .nav-tab:hover{color:#d4d4d8}
+  .nav-tab.on{background:#27272a;color:#f4f4f5;font-weight:500}
+  .nav-divider{width:1px;height:18px;background:#3f3f46;margin:0 3px}
+  .badge-red{background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:0 5px;border-radius:999px;min-width:16px;text-align:center;line-height:16px}
+
+  /* user info */
+  .user-info{display:flex;align-items:center;gap:5px;color:#71717a;font-size:12px}
+  .icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid #27272a;background:#18181b;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#71717a;font-size:14px}
+  .icon-btn:hover{color:#f4f4f5}
+
+  /* ===== CONTENT ===== */
+  .content{max-width:1200px;margin:0 auto;padding:24px 20px}
+
+  /* cards */
+  .card{background:#18181b;border:1px solid #27272a;border-radius:10px}
+  .card-p{padding:16px 18px}
+  .card-title{font-size:13px;font-weight:600;color:#f4f4f5;margin-bottom:12px}
+
+  /* stat row */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:16px}
+  .stat-label{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .stat-val{font-size:26px;font-weight:700}
+  .c-green{color:#10b981}.c-blue{color:#3b82f6}.c-amber{color:#f59e0b}.c-red{color:#f43f5e}.c-muted{color:#a1a1aa}
+
+  /* table */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;padding:9px 16px;font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #27272a}
+  td{padding:11px 16px;font-size:13px;border-bottom:1px solid #18181b}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#1a1a1d}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500}
+  .b-green{background:#052e16;color:#10b981}.b-amber{background:#1c1400;color:#f59e0b}
+  .b-blue{background:#0c1a2e;color:#60a5fa}.b-red{background:#1f0a0e;color:#f43f5e}
+
+  /* filter row */
+  .filter-row{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+  .inp{background:#18181b;border:1px solid #27272a;color:#f4f4f5;border-radius:7px;padding:7px 11px;font-size:13px;outline:none}
+  .inp:focus{border-color:#3f3f46}
+  .inp::placeholder{color:#52525b}
+  select.inp option{background:#18181b}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;border:none}
+  .btn-sm{padding:4px 10px;font-size:12px;border-radius:5px}
+  .btn-ghost{background:#27272a;color:#d4d4d8;border:1px solid #3f3f46}
+  .btn-ghost:hover{background:#3f3f46}
+  .btn-prim{background:#10b981;color:#fff}
+
+  /* chart bars */
+  .chart{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:16px;height:160px;display:flex;flex-direction:column;gap:4px}
+  .chart-title{font-size:13px;font-weight:600;margin-bottom:8px}
+  .bars{display:flex;align-items:flex-end;gap:5px;flex:1}
+  .bar{background:#10b981;border-radius:3px 3px 0 0;flex:1;opacity:.75}
+
+  /* lots grid */
+  .lots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .lot-card{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:15px}
+  .lot-name{font-size:13px;font-weight:600;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lot-section{font-size:11px;color:#71717a;margin-bottom:10px}
+  .lot-price{font-size:20px;font-weight:700;color:#10b981;margin-bottom:10px}
+  .lot-foot{display:flex;justify-content:space-between;align-items:center}
+  .lot-sales{font-size:11px;color:#52525b}
+
+  /* ===== LOGIN ===== */
+  .login-wrap{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;background:#09090b;padding:24px}
+  .login-box{width:100%;max-width:360px}
+  .login-logo{display:flex;justify-content:center;margin-bottom:28px}
+  .login-form{background:rgba(24,24,27,.8);border:1px solid #27272a;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px}
+  .fl{display:flex;flex-direction:column;gap:5px}
+  .fl-label{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.6px}
+  .fl-inp{background:#09090b;border:1px solid #27272a;color:#f4f4f5;border-radius:6px;padding:9px 12px;font-size:14px;outline:none;width:100%}
+  .fl-inp:focus{border-color:#3f3f46}
+  .btn-login{width:100%;background:#f4f4f5;color:#09090b;border:none;border-radius:7px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+  .btn-login:hover{background:#fff}
+  .login-hint{text-align:center;color:#3f3f46;font-size:11px;margin-top:16px}
+
+  /* account chip */
+  .acc-chip{display:flex;align-items:center;gap:6px;background:#18181b;border:1px solid #27272a;border-radius:6px;padding:5px 10px;font-size:12px;color:#a1a1aa;cursor:pointer}
+  .dot{width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <span>Экран:</span>
+  <button class="sw-btn on" onclick="show('login',this)">1 · Вход</button>
+  <button class="sw-btn" onclick="show('chat',this)">2 · Чат</button>
+  <button class="sw-btn" onclick="show('orders',this)">3 · Заказы</button>
+  <button class="sw-btn" onclick="show('analytics',this)">4 · Аналитика</button>
+  <button class="sw-btn" onclick="show('lots',this)">5 · Лоты</button>
+</div>
+
+<!-- =================== LOGIN =================== -->
+<div id="login" class="screen on">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo">
+          <svg viewBox="0 0 64 64" width="36" height="36"><rect x="2" y="2" width="60" height="60" rx="14" fill="#10b981"/><path d="M 19 47 L 32 17 L 45 47 M 24.5 36 L 39.5 36" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <span class="logo-text">AccountHUB</span>
+        </div>
+      </div>
+      <div class="login-form">
+        <div class="fl">
+          <div class="fl-label">Логин</div>
+          <input class="fl-inp" type="text" value="seller_01" autocomplete="off">
+        </div>
+        <div class="fl">
+          <div class="fl-label">Пароль</div>
+          <input class="fl-inp" type="password" value="••••••••">
+        </div>
+        <button class="btn-login">Войти</button>
+      </div>
+      <div class="login-hint">AccountHUB v0.1</div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== HEADER (shared) =================== -->
+<template id="hdr">
+  <header class="hub-header">
+    <div class="hub-header-left">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" width="30" height="30"><rect x="2" y="2" width="60" height="60" rx="14" fill="#10b981"/><path d="M 19 47 L 32 17 L 45 47 M 24.5 36 L 39.5 36" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <span class="logo-text">AccountHUB</span>
+      </div>
+      <div class="acc-chip"><span class="dot"></span>funpay_main</div>
+    </div>
+    <nav class="nav-tabs" id="nav-tabs"></nav>
+    <div class="hub-header-right">
+      <div class="user-info">
+        <span>⚙</span>
+        <span style="color:#a1a1aa">seller_01</span>
+      </div>
+      <div class="icon-btn" title="Выйти">↩</div>
+    </div>
+  </header>
+</template>
+
+<!-- =================== CHAT =================== -->
+<div id="chat" class="screen"></div>
+
+<!-- =================== ORDERS =================== -->
+<div id="orders" class="screen"></div>
+
+<!-- =================== ANALYTICS =================== -->
+<div id="analytics" class="screen"></div>
+
+<!-- =================== LOTS =================== -->
+<div id="lots" class="screen"></div>
+
+<script>
+const TABS = [
+  {k:'chat', l:'Чат', icon:'💬', badge:3},
+  {k:'orders', l:'Заказы', icon:'🛒'},
+  {k:'analytics', l:'Аналитика', icon:'📊', div:true},
+  {k:'lots', l:'Лоты', icon:'📦'},
+  {k:'accounts', l:'Аккаунты', icon:'🔑'},
+  {k:'settings', l:'Настройки', icon:'⚙'},
+];
+
+function makeHeader(active) {
+  const tpl = document.getElementById('hdr').content.cloneNode(true);
+  const nav = tpl.getElementById('nav-tabs');
+  TABS.forEach(t => {
+    if (t.div) { const d = document.createElement('span'); d.className='nav-divider'; nav.appendChild(d); }
+    const btn = document.createElement('button');
+    btn.className = 'nav-tab' + (t.k === active ? ' on' : '');
+    btn.innerHTML = `${t.icon} ${t.l}` + (t.badge ? ` <span class="badge-red">${t.badge}</span>` : '');
+    nav.appendChild(btn);
+  });
+  return tpl;
+}
+
+function buildChat() {
+  const el = document.getElementById('chat');
+  el.appendChild(makeHeader('chat'));
+  el.innerHTML += `<div class="content">
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:0;height:calc(100vh - 120px);border:1px solid #27272a;border-radius:10px;overflow:hidden">
+      <div style="background:#18181b;border-right:1px solid #27272a;display:flex;flex-direction:column">
+        <div style="padding:12px;border-bottom:1px solid #27272a"><input class="inp" placeholder="🔍 Поиск…" style="width:100%"></div>
+        <div style="flex:1;overflow:auto">${['user_xx99 · Discord Nitro','player_404 · Valorant','gamer_pro · Minecraft','nitro_buyer · Discord','steam_user7 · Steam'].map((n,i)=>`
+          <div style="display:flex;gap:10px;padding:12px;border-bottom:1px solid #27272a;cursor:pointer;${i===0?'background:#1f1f23':''}">
+            <div style="width:36px;height:36px;border-radius:50%;background:#27272a;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">👤</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:500;color:#f4f4f5;margin-bottom:2px">${n.split(' · ')[0]}</div>
+              <div style="font-size:11px;color:#71717a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.split(' · ')[1]}</div>
+            </div>
+            ${i<2?'<span class="badge-red">1</span>':''}
+          </div>`).join('')}
+        </div>
+      </div>
+      <div style="background:#09090b;display:flex;flex-direction:column">
+        <div style="padding:14px 18px;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:10px">
+          <div style="font-size:14px;font-weight:600">user_xx99</div>
+          <span class="badge b-green">Discord Nitro 1 мес · ₽350</span>
+        </div>
+        <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto">
+          <div style="display:flex;justify-content:flex-start"><div style="background:#27272a;border-radius:10px 10px 10px 2px;padding:9px 13px;font-size:13px;max-width:70%">Здравствуйте! Заказ пришёл?</div></div>
+          <div style="display:flex;justify-content:flex-end"><div style="background:#10b981;border-radius:10px 10px 2px 10px;padding:9px 13px;font-size:13px;max-width:70%;color:#fff">Да, обрабатываем. Выдам в течение 5 минут!</div></div>
+          <div style="display:flex;justify-content:flex-start"><div style="background:#27272a;border-radius:10px 10px 10px 2px;padding:9px 13px;font-size:13px;max-width:70%">Спасибо, жду 👍</div></div>
+        </div>
+        <div style="padding:12px;border-top:1px solid #27272a;display:flex;gap:8px">
+          <input class="inp" style="flex:1" placeholder="Написать сообщение…">
+          <button class="btn btn-prim">Отправить</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildOrders() {
+  const el = document.getElementById('orders');
+  el.appendChild(makeHeader('orders'));
+  el.innerHTML += `<div class="content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div><div style="font-size:18px;font-weight:700">Заказы</div><div style="font-size:13px;color:#71717a;margin-top:2px">Входящие заказы со всех аккаунтов</div></div>
+    </div>
+    <div class="filter-row">
+      <input class="inp" style="flex:1" placeholder="🔍  Поиск по ID или покупателю…">
+      <select class="inp"><option>Все статусы</option><option>Новый</option><option>В работе</option><option>Выполнен</option><option>Проблема</option></select>
+      <select class="inp"><option>Все аккаунты</option><option>funpay_main</option><option>ggsel_shop</option></select>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      <button class="btn btn-sm btn-prim">Все (47)</button>
+      <button class="btn btn-sm btn-ghost">Новые (12)</button>
+      <button class="btn btn-sm btn-ghost">В работе (5)</button>
+      <button class="btn btn-sm btn-ghost">Выполнены (30)</button>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>ID</th><th>Покупатель</th><th>Товар</th><th>Аккаунт</th><th>Сумма</th><th>Дата</th><th>Статус</th><th></th></tr>
+        <tr><td style="color:#71717a">#4821</td><td>user_xx99</td><td>Discord Nitro 1 мес</td><td style="color:#71717a">funpay_main</td><td>₽ 350</td><td style="color:#71717a">29.12 14:22</td><td><span class="badge b-green">Выполнен</span></td><td><button class="btn btn-sm btn-ghost">Открыть</button></td></tr>
+        <tr><td style="color:#71717a">#4820</td><td>player_404</td><td>Valorant Points 1000</td><td style="color:#71717a">funpay_main</td><td>₽ 580</td><td style="color:#71717a">29.12 13:55</td><td><span class="badge b-amber">В работе</span></td><td><button class="btn btn-sm btn-ghost">Открыть</button></td></tr>
+        <tr><td style="color:#71717a">#4819</td><td>gamer_pro</td><td>Minecraft Java</td><td style="color:#71717a">ggsel_shop</td><td>₽ 1 200</td><td style="color:#71717a">29.12 12:40</td><td><span class="badge b-blue">Новый</span></td><td><button class="btn btn-sm btn-ghost">Открыть</button></td></tr>
+        <tr><td style="color:#71717a">#4818</td><td>nitro_buyer</td><td>Discord Nitro 3 мес</td><td style="color:#71717a">funpay_main</td><td>₽ 950</td><td style="color:#71717a">29.12 11:20</td><td><span class="badge b-green">Выполнен</span></td><td><button class="btn btn-sm btn-ghost">Открыть</button></td></tr>
+        <tr><td style="color:#71717a">#4817</td><td>steam_user7</td><td>Steam 500 руб</td><td style="color:#71717a">ggsel_shop</td><td>₽ 500</td><td style="color:#71717a">29.12 10:05</td><td><span class="badge b-red">Проблема</span></td><td><button class="btn btn-sm btn-ghost">Открыть</button></td></tr>
+      </table>
+    </div>
+  </div>`;
+}
+
+function buildAnalytics() {
+  const el = document.getElementById('analytics');
+  el.appendChild(makeHeader('analytics'));
+  el.innerHTML += `<div class="content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div><div style="font-size:18px;font-weight:700">Аналитика</div><div style="font-size:13px;color:#71717a;margin-top:2px">Статистика продаж и активности</div></div>
+      <select class="inp">
+        <option>Последние 7 дней</option><option>30 дней</option><option>Этот месяц</option>
+      </select>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Выручка</div><div class="stat-val c-green">₽ 32 480</div></div>
+      <div class="stat"><div class="stat-label">Заказы</div><div class="stat-val">247</div></div>
+      <div class="stat"><div class="stat-label">Активные лоты</div><div class="stat-val c-blue">38</div></div>
+      <div class="stat"><div class="stat-label">Средний чек</div><div class="stat-val c-amber">₽ 631</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="chart">
+        <div class="chart-title">Выручка по дням</div>
+        <div class="bars">
+          ${[40,65,50,80,60,90,75].map(h=>`<div class="bar" style="height:${h}%"></div>`).join('')}
+        </div>
+      </div>
+      <div class="card card-p">
+        <div class="card-title">Аккаунты</div>
+        ${[['funpay_main','#10b981','Онлайн'],['ggsel_shop','#3b82f6','Онлайн'],['funpay_alt','#52525b','Офлайн']].map(([n,c,s])=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">${n[0].toUpperCase()}</div>
+            <div><div style="font-size:13px">${n}</div><div style="font-size:11px;color:${s==='Онлайн'?'#10b981':'#71717a'}">● ${s}</div></div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div style="padding:14px 16px;border-bottom:1px solid #27272a;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:13px;font-weight:600">Топ товаров</div>
+      </div>
+      <table>
+        <tr><th>Товар</th><th>Продаж</th><th>Выручка</th></tr>
+        <tr><td>Discord Nitro 1 мес</td><td>63</td><td class="c-green">₽ 22 050</td></tr>
+        <tr><td>Steam пополнение 500₽</td><td>41</td><td class="c-green">₽ 20 500</td></tr>
+        <tr><td>Valorant Points 1000</td><td>27</td><td class="c-green">₽ 15 660</td></tr>
+      </table>
+    </div>
+  </div>`;
+}
+
+function buildLots() {
+  const el = document.getElementById('lots');
+  el.appendChild(makeHeader('lots'));
+  el.innerHTML += `<div class="content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div><div style="font-size:18px;font-weight:700">Лоты</div><div style="font-size:13px;color:#71717a;margin-top:2px">Управление товарами на FunPay</div></div>
+      <button class="btn btn-prim">+ Добавить лот</button>
+    </div>
+    <div class="filter-row">
+      <input class="inp" style="flex:1" placeholder="🔍  Поиск лота…">
+      <select class="inp"><option>Все категории</option><option>Discord</option><option>Minecraft</option><option>Valorant</option><option>Steam</option></select>
+      <select class="inp"><option>Все аккаунты</option><option>funpay_main</option><option>ggsel_shop</option></select>
+    </div>
+    <div class="lots-grid">
+      ${[
+        ['Discord Nitro 1 месяц','Игровые подписки · funpay_main','₽ 350','b-green','Активен','47 продаж'],
+        ['Discord Nitro 3 месяца','Игровые подписки · funpay_main','₽ 950','b-green','Активен','23 продажи'],
+        ['Valorant Points 1000','Игровая валюта · funpay_main','₽ 580','b-green','Активен','31 продажа'],
+        ['Minecraft Java Edition','Игры · ggsel_shop','₽ 1 200','b-amber','Скрыт','8 продаж'],
+        ['Steam пополнение 500₽','Пополнение · ggsel_shop','₽ 500','b-green','Активен','62 продажи'],
+        ['Roblox Premium 1 мес','Игровые подписки · funpay_main','₽ 290','b-green','Активен','18 продаж'],
+      ].map(([n,s,p,bc,bs,sales])=>`
+        <div class="lot-card">
+          <div class="lot-name">${n}</div>
+          <div class="lot-section">${s}</div>
+          <div class="lot-price">${p}</div>
+          <div class="lot-foot"><span class="badge ${bc}">${bs}</span><span class="lot-sales">${sales}</span></div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+buildChat(); buildOrders(); buildAnalytics(); buildLots();
+
+function show(id, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.sw-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>
